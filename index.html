@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scoop UAE - صفقات السيارات في الإمارات</title>
+  <meta name="description" content="تطبيق ذكي يجمع لك أفضل عروض السيارات من جميع المصادر في مكان واحد. قريباً في الإمارات." />
+  <meta property="og:title" content="Scoop UAE - صفقات السيارات في الإمارات" />
+  <meta property="og:description" content="تطبيق ذكي لأفضل صفقات السيارات في الإمارات. قريباً." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://scoopuae.ae" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2326215C'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='%23AFA9EC' font-family='Arial' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --navy-dark: #26215C;
+      --navy: #534AB7;
+      --blue-light: #AFA9EC;
+      --tag-bg: #F0EEFF;
+      --white: #FFFFFF;
+      --text-muted: #9B96CC;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Cairo', 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #26215C 0%, #534AB7 50%, #26215C 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 12s ease infinite;
+      color: var(--white);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Stars/dots background */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1px 1px at 60% 70%, rgba(175,169,236,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 80% 20%, rgba(255,255,255,0.3), transparent),
+        radial-gradient(1px 1px at 30% 80%, rgba(175,169,236,0.5), transparent),
+        radial-gradient(2px 2px at 90% 60%, rgba(255,255,255,0.3), transparent);
+      background-size: 100% 100%;
+    }
+
+    .lang-toggle {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 10;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--white);
+      padding: 8px 18px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    .lang-toggle:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px 40px;
+      text-align: center;
+    }
+
+    .logo-badge {
+      display: inline-block;
+      background: rgba(175,169,236,0.2);
+      border: 1px solid rgba(175,169,236,0.4);
+      color: var(--blue-light);
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      margin-top: 32px;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease 0.6s forwards;
+    }
+
+    .headline {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 700;
+      margin-bottom: 16px;
+      line-height: 1.3;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease 0.8s forwards;
+    }
+
+    .subtitle {
+      font-size: clamp(15px, 2vw, 19px);
+      font-weight: 400;
+      max-width: 600px;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 56px;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease 1s forwards;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Logo scene with app's actual logo */
+    .scene {
+      width: 100%;
+      max-width: 600px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease 0.2s forwards;
+    }
+
+    .logo-stage {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-card {
+      position: relative;
+      z-index: 2;
+      animation: float 4s ease-in-out infinite;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      direction: ltr;
+      filter: drop-shadow(0 8px 24px rgba(83, 74, 183, 0.5));
+    }
+
+    .logo-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .seg-lines {
+      width: 56px;
+      height: 56px;
+    }
+    .seg-lines svg { width: 100%; height: 100%; }
+
+    .seg-divider {
+      width: 2px;
+      height: 60px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    .seg-glass {
+      width: 56px;
+      height: 56px;
+    }
+    .seg-glass svg { width: 100%; height: 100%; }
+
+    .seg-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-left: 4px;
+      margin-top: 14px;
+    }
+
+    .text-scoop {
+      font-family: 'Poppins', Arial, sans-serif;
+      font-weight: 900;
+      font-size: 40px;
+      color: #ffffff;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .text-uae {
+      font-family: 'Poppins', Arial, sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: #4a90e2;
+      letter-spacing: 5px;
+      margin-top: 6px;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      border: 2px solid var(--blue-light);
+      transform: translate(-50%, -50%);
+      animation: pulse 3s ease-out infinite;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .pulse-ring:nth-child(2) { animation-delay: 1s; }
+    .pulse-ring:nth-child(3) { animation-delay: 2s; }
+
+    @keyframes pulse {
+      0% {
+        width: 460px;
+        height: 460px;
+        opacity: 0.4;
+      }
+      100% {
+        width: 640px;
+        height: 640px;
+        opacity: 0;
+      }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Loading dots */
+    .loading-dots {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+    }
+
+    .loading-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue-light);
+      animation: dotBounce 1.4s ease-in-out infinite;
+    }
+
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dotBounce {
+      0%, 80%, 100% {
+        transform: scale(0.6);
+        opacity: 0.4;
+      }
+      40% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Loading bar */
+    .loading-section {
+      width: 100%;
+      max-width: 400px;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease 1.2s forwards;
+      margin-bottom: 56px;
+    }
+
+    .loading-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--blue-light);
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    .loading-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 100px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .loading-fill {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, var(--blue-light), var(--white), var(--blue-light), transparent);
+      border-radius: 100px;
+      animation: loadingMove 2s ease-in-out infinite;
+    }
+
+    @keyframes loadingMove {
+      0% { left: -40%; }
+      100% { left: 100%; }
+    }
+
+    /* Social links */
+    .social-section {
+      opacity: 0;
+      animation: fadeInUp 0.8s ease 1.4s forwards;
+      margin-bottom: 32px;
+    }
+
+    .social-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .social-link {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .social-link:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-4px);
+      border-color: var(--blue-light);
+    }
+
+    .social-link svg { width: 22px; height: 22px; }
+
+    /* Email contact */
+    .contact {
+      opacity: 0;
+      animation: fadeInUp 0.8s ease 1.6s forwards;
+      margin-top: 8px;
+    }
+
+    .contact a {
+      color: var(--blue-light);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.3s ease;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .contact a:hover { color: var(--white); }
+
+    /* Footer */
+    .footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 24px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* RTL/LTR specific */
+    body.ltr {
+      direction: ltr;
+      font-family: 'Poppins', 'Cairo', sans-serif;
+    }
+    body.ltr .lang-toggle {
+      left: auto;
+      right: 24px;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 480px) {
+      .container { padding: 80px 16px 24px; }
+      .logo-stage { height: 220px; }
+      .logo-card { padding: 16px 20px; gap: 12px; }
+      .seg-lines, .seg-glass { width: 44px; height: 44px; }
+      .seg-divider { height: 48px; }
+      .text-scoop { font-size: 32px; }
+      .text-uae { font-size: 11px; letter-spacing: 4px; }
+      @keyframes pulse {
+        0% { width: 320px; height: 320px; opacity: 0.4; }
+        100% { width: 460px; height: 460px; opacity: 0; }
+      }
+      .social-link { width: 46px; height: 46px; }
+    }
+  </style>
+</head>
+<body class="rtl">
+  <div class="stars"></div>
+
+  <button class="lang-toggle" onclick="toggleLang()" id="langBtn">English</button>
+
+  <div class="container">
+    <div class="scene">
+      <div class="logo-stage">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+        <div class="logo-card">
+          <!-- Segment 1: Lines -->
+          <div class="logo-seg seg-lines">
+            <svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0"  y="14" width="48" height="5" rx="2.5" fill="#ffffff"/>
+              <rect x="8"  y="24" width="40" height="5" rx="2.5" fill="#ffffff"/>
+              <rect x="0"  y="34" width="48" height="5" rx="2.5" fill="#ffffff"/>
+            </svg>
+          </div>
+
+          <!-- Segment 2: Divider -->
+          <div class="logo-seg seg-divider"></div>
+
+          <!-- Segment 3: Magnifying glass -->
+          <div class="logo-seg seg-glass">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="20" cy="20" r="16" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+              <circle cx="20" cy="20" r="7" fill="#2563d9"/>
+              <line x1="32" y1="32" x2="44" y2="44" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- Segment 4: Text (SCOOP + UAE stacked) -->
+          <div class="logo-seg seg-text">
+            <div class="text-scoop">SCOOP</div>
+            <div class="text-uae">UAE</div>
+          </div>
+        </div>
+        <div class="loading-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="logo-badge" id="badge">🇦🇪 الإمارات العربية المتحدة</div>
+
+    <h1 class="headline" id="headline">صفقات السيارات في الإمارات</h1>
+    <p class="subtitle" id="subtitle">
+      تطبيق ذكي يجمع لك أفضل عروض السيارات من جميع المصادر في مكان واحد.
+      <br />
+      قريباً على App Store و Google Play.
+    </p>
+
+    <div class="loading-section">
+      <div class="loading-label" id="loadingLabel">قريباً • COMING SOON</div>
+      <div class="loading-bar">
+        <div class="loading-fill"></div>
+      </div>
+    </div>
+
+    <div class="social-section">
+      <div class="social-label" id="socialLabel">تابعنا على</div>
+      <div class="social-links">
+        <a href="https://instagram.com/scoop.uae.app" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+        </a>
+        <a href="https://tiktok.com/@scoopuae" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43V8.83a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.84-.26z"/>
+          </svg>
+        </a>
+        <a href="https://x.com/scoopuae_ae" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="X">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="contact">
+      <a href="mailto:scoop.uae.app@gmail.com">scoop.uae.app@gmail.com</a>
+    </div>
+  </div>
+
+  <div class="footer" id="footer">© 2026 Scoop UAE. جميع الحقوق محفوظة.</div>
+
+  <script>
+    const translations = {
+      ar: {
+        dir: 'rtl',
+        lang: 'ar',
+        bodyClass: 'rtl',
+        btnLabel: 'English',
+        title: 'Scoop UAE - صفقات السيارات في الإمارات',
+        badge: '🇦🇪 الإمارات العربية المتحدة',
+        headline: 'صفقات السيارات في الإمارات',
+        subtitle: 'تطبيق ذكي يجمع لك أفضل عروض السيارات من جميع المصادر في مكان واحد.<br />قريباً على App Store و Google Play.',
+        loadingLabel: 'قريباً • COMING SOON',
+        socialLabel: 'تابعنا على',
+        footer: '© 2026 Scoop UAE. جميع الحقوق محفوظة.'
+      },
+      en: {
+        dir: 'ltr',
+        lang: 'en',
+        bodyClass: 'ltr',
+        btnLabel: 'عربي',
+        title: 'Scoop UAE - Car Deals in the UAE',
+        badge: '🇦🇪 United Arab Emirates',
+        headline: 'Car Deals in the UAE',
+        subtitle: 'A smart app that brings you the best car deals from all sources in one place.<br />Coming soon to App Store and Google Play.',
+        loadingLabel: 'COMING SOON • قريباً',
+        socialLabel: 'Follow us on',
+        footer: '© 2026 Scoop UAE. All rights reserved.'
+      }
+    };
+
+    let currentLang = 'ar';
+
+    function toggleLang() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      applyLang(currentLang);
+    }
+
+    function applyLang(lang) {
+      const t = translations[lang];
+      document.documentElement.dir = t.dir;
+      document.documentElement.lang = t.lang;
+      document.body.className = t.bodyClass;
+      document.getElementById('langBtn').textContent = t.btnLabel;
+      document.title = t.title;
+      document.getElementById('badge').textContent = t.badge;
+      document.getElementById('headline').textContent = t.headline;
+      document.getElementById('subtitle').innerHTML = t.subtitle;
+      document.getElementById('loadingLabel').textContent = t.loadingLabel;
+      document.getElementById('socialLabel').textContent = t.socialLabel;
+      document.getElementById('footer').textContent = t.footer;
+    }
+  </script>
+</body>
+</html>
